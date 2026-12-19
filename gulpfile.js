@@ -17,6 +17,25 @@ gulp.task('serve', ['cssQuizCreate', 'cssQuizTake', 'quizCreateJS', 'quizDashboa
 
     browserSync({
         proxy: "localhost:10121",
+        host: "mediaengagement.localhost",
+        port: 3000,
+        open: "external",
+        middleware: [
+            function (req, res, next) {
+                var hostHeader = String(req.headers.host || "");
+                var hostname = hostHeader.replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+                var portMatch = hostHeader.match(/:(\d+)$/);
+                var port = portMatch ? portMatch[1] : "3000";
+                if (hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1") {
+                    res.writeHead(302, {
+                        Location: "http://mediaengagement.localhost:" + port + (req.url || "/"),
+                    });
+                    res.end();
+                    return;
+                }
+                next();
+            },
+        ],
     });
 
     // quiz create – :root + parts/*.css
